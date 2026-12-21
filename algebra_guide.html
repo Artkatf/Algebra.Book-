@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Алгебра 7–11 классы | Неоновый справочник</title>
+<style>
+  :root {
+    --accent: #ff6b00;
+    --accent-bright: #ff9500;
+    --accent-glow: rgba(255, 107, 0, 0.35);
+    --bg: #070709;
+    --surface: rgba(18, 18, 24, 0.72);
+    --surface-hover: rgba(28, 26, 36, 0.88);
+    --border: rgba(255, 107, 0, 0.25);
+    --text: #f4f4f6;
+    --text-muted: #9ca3af;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    line-height: 1.55;
+  }
+
+  #bgCanvas {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .spotlight {
+    position: fixed;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.45;
+    transition: opacity 0.3s;
+  }
+
+  .scroll-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-bright), #ffd166);
+    box-shadow: 0 0 12px var(--accent);
+    width: 0%;
+    z-index: 100;
+  }
+
+  .container {
+    position: relative;
+    z-index: 2;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 36px 20px 80px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .kicker {
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--accent-bright);
+    background: rgba(255, 107, 0, 0.12);
+    border: 1px solid var(--border);
+    box-shadow: 0 0 18px rgba(255, 107, 0, 0.2);
+    margin-bottom: 12px;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 4.5vw, 3.1rem);
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, #ffffff 25%, var(--accent-bright) 65%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 35px rgba(255, 107, 0, 0.25);
+  }
+
+  .subtitle {
+    color: var(--text-muted);
+    font-size: 1rem;
+    margin-top: 8px;
+  }
+
+  /* Панель разделов */
+  .sections-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+
+  .sec-btn {
+    background: var(--surface);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: var(--text);
+    padding: 12px 14px;
+    border-radius: 14px;
+    cursor: pointer;
+    font-size: 0.92rem;
+    font-weight: 600;
+    backdrop-filter: blur(12px);
+    transition: all 0.25s ease;
+    text-align: center;
+  }
+
+  .sec-btn:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255, 107, 0, 0.2);
+  }
+
+  .sec-btn.active {
+    background: linear-gradient(135deg, rgba(255, 107, 0, 0.28), rgba(255, 149, 0, 0.14));
+    border-color: var(--accent-bright);
+    color: #fff;
+    box-shadow: 0 0 22px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  }
+
+  /* Фильтры классов и поиск */
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 14px 18px;
+    border-radius: 18px;
+    backdrop-filter: blur(14px);
+    margin-bottom: 26px;
+  }
+
+  .grade-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .grade-btn {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--text-muted);
+    padding: 7px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+
+  .grade-btn:hover {
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .grade-btn.active {
+    background: var(--accent);
+    color: #09090b;
+    border-color: var(--accent-bright);
+    box-shadow: 0 0 16px var(--accent-glow);
+  }
+
+  .search-box {
+    position: relative;
+    flex: 1 1 240px;
+    max-width: 340px;
+  }
+
+  .search-box input {
+    width: 100%;
+    padding: 9px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(10, 10, 14, 0.75);
+    color: #fff;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .search-box input:focus {
+    border-color: var(--accent-bright);
+    box-shadow: 0 0 14px var(--accent-glow);
+  }
+
+  /* Баннер выбранного раздела */
+  .banner {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, rgba(255, 107, 0, 0.16), rgba(16, 16, 22, 0.85));
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 22px 26px;
+    margin-bottom: 36px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.5), 0 0 30px rgba(255, 107, 0, 0.12);
+  }
+
+  .banner-ring {
+    position: absolute;
+    right: -40px;
+    top: -40px;
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    border: 2px dashed rgba(255, 149, 0, 0.25);
+    animation: spin 24s linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes spin {
+    100% { transform: rotate(360deg); }
+  }
+
+  .banner h2 {
+    font-size: 1.55rem;
+    color: #fff;
+  }
+
+  .banner p {
+    color: var(--text-muted);
+    font-size: 0.92rem;
+    margin-top: 4px;
+  }
+
+  .counter-pill {
+    padding: 8px 16px;
+    border-radius: 12px;
+    background: rgba(255, 107, 0, 0.18);
+    border: 1px solid var(--accent);
+    color: var(--accent-bright);
+    font-weight: 700;
+    font-size: 0.9rem;
+    box-shadow: 0 0 15px rgba(255, 107, 0, 0.2);
+  }
+
+  /* Шахматная временная/тематическая шкала */
+  .timeline {
+    position: relative;
+    padding: 10px 0;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, transparent, var(--accent), var(--accent-bright), var(--accent), transparent);
+    box-shadow: 0 0 16px var(--accent);
+  }
+
+  .card-row {
+    position: relative;
+    display: flex;
+    width: 100%;
+    margin-bottom: 26px;
+  }
+
+  .card-row:nth-child(odd) {
+    justify-content: flex-start;
+    padding-right: calc(50% + 28px);
+  }
+
+  .card-row:nth-child(even) {
+    justify-content: flex-end;
+    padding-left: calc(50% + 28px);
+  }
+
+  .node-dot {
+    position: absolute;
+    left: 50%;
+    top: 24px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 3px solid var(--accent-bright);
+    box-shadow: 0 0 14px var(--accent);
+    transform: translateX(-50%);
+    z-index: 3;
+    transition: transform 0.25s, background 0.25s;
+  }
+
+  .card-row:hover .node-dot {
+    transform: translateX(-50%) scale(1.28);
+    background: var(--accent-bright);
+  }
+
+  .topic-card {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-top: 1px solid rgba(255, 149, 0, 0.35);
+    border-radius: 18px;
+    padding: 18px 20px;
+    cursor: pointer;
+    backdrop-filter: blur(14px);
+    transition: transform 0.2s ease, border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    transform-style: preserve-3d;
+  }
+
+  .topic-card:hover {
+    background: var(--surface-hover);
+    border-color: var(--accent-bright);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), 0 0 24px rgba(255, 107, 0, 0.22);
+  }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .grade-badge {
+    display: inline-block;
+    padding: 4px 11px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #09090b;
+    background: linear-gradient(135deg, var(--accent-bright), var(--accent));
+    box-shadow: 0 0 12px rgba(255, 107, 0, 0.4);
+  }
+
+  .chevron {
+    color: var(--accent-bright);
+    font-size: 0.9rem;
+    transition: transform 0.3s ease;
+  }
+
+  .topic-card.open .chevron {
+    transform: rotate(180deg);
+  }
+
+  .topic-title {
+    font-size: 1.12rem;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .formula-preview {
+    margin-top: 8px;
+    font-family: 'Cambria Math', 'Consolas', monospace;
+    font-size: 0.96rem;
+    color: var(--accent-bright);
+    background: rgba(255, 107, 0, 0.08);
+    border-left: 3px solid var(--accent);
+    padding: 6px 10px;
+    border-radius: 6px;
+  }
+
+  .topic-details {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.35s ease, margin-top 0.3s ease, opacity 0.3s ease;
+    opacity: 0;
+    color: #d1d5db;
+    font-size: 0.93rem;
+  }
+
+  .topic-card.open .topic-details {
+    max-height: 360px;
+    margin-top: 12px;
+    opacity: 1;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .example-box {
+    margin-top: 8px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(255, 107, 0, 0.2);
+    font-size: 0.88rem;
+    color: #ffd166;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-muted);
+    background: var(--surface);
+    border-radius: 18px;
+    border: 1px dashed var(--border);
+  }
+
+  @media (max-width: 780px) {
+    .timeline::before {
+      left: 18px;
+    }
+    .card-row:nth-child(odd),
+    .card-row:nth-child(even) {
+      justify-content: flex-start;
+      padding-left: 46px;
+      padding-right: 0;
+    }
+    .node-dot {
+      left: 18px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="scroll-progress" id="scrollProgress"></div>
+<canvas id="bgCanvas"></canvas>
+<div class="spotlight" id="spotlight"></div>
+
+<div class="container">
+  <header>
+    <div class="kicker">Школьный курс • ОГЭ & ЕГЭ</div>
+    <h1>Алгебра: 7–11 классы</h1>
+    <p class="subtitle">Нажмите на любую тему, чтобы раскрыть правила, ключевые формулы и разбор примера</p>
+  </header>
+
+  <div class="sections-grid" id="sectionsGrid"></div>
+
+  <div class="controls">
+    <div class="grade-filters" id="gradeFilters">
+      <button class="grade-btn active" data-grade="all">Все классы</button>
+      <button class="grade-btn" data-grade="7">7 класс</button>
+      <button class="grade-btn" data-grade="8">8 класс</button>
+      <button class="grade-btn" data-grade="9">9 класс</button>
+      <button class="grade-btn" data-grade="10">10 класс</button>
+      <button class="grade-btn" data-grade="11">11 класс</button>
+    </div>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Поиск по теме или формуле...">
+    </div>
+  </div>
+
+  <div class="banner">
+    <div class="banner-ring"></div>
+    <div>
+      <h2 id="bannerTitle">Выражения и степени</h2>
+      <p id="bannerDesc">Базовые преобразования, формулы сокращённого умножения, корни и логарифмы</p>
+    </div>
+    <div class="counter-pill" id="counterPill">Тем: 0</div>
+  </div>
+
+  <div class="timeline" id="timeline"></div>
+</div>
+
+<script>
+const algebraData = [
+  {
+    id: 'expressions',
+    name: 'Выражения и степени',
+    desc: 'Преобразования многочленов, ФСУ, арифметические корни, степени и логарифмы',
+    topics: [
+      { grade: 7, title: 'Свойства степени с натуральным показателем', formula: 'aⁿ · aᵐ = aⁿ⁺ᵐ ;  aⁿ : aᵐ = aⁿ⁻ᵐ ;  (aⁿ)ᵐ = aⁿ·ᵐ', desc: 'При умножении степеней с одинаковым основанием показатели складываются, при делении — вычитаются, при возведении степени в степень — перемножаются.', example: 'Пример: 2³ · 2⁴ = 2⁷ = 128' },
+      { grade: 7, title: 'Формулы сокращённого умножения (ФСУ)', formula: '(a ± b)² = a² ± 2ab + b² ;  a² − b² = (a − b)(a + b)', desc: 'Позволяют быстро раскрывать скобки и раскладывать многочлены на множители без длинного перемножения.', example: 'Пример: 99² = (100 − 1)² = 10000 − 200 + 1 = 9801' },
+      { grade: 7, title: 'Сумма и разность кубов', formula: 'a³ ± b³ = (a ± b)(a² ∓ ab + b²)', desc: 'Разложение кубических двучленов на линейный множитель и неполный квадрат.', example: 'Пример: x³ − 8 = (x − 2)(x² + 2x + 4)' },
+      { grade: 8, title: 'Алгебраические дроби и их сокращение', formula: '(A · C) / (B · C) = A / B  (при B ≠ 0, C ≠ 0)', desc: 'Числитель и знаменатель можно разделить на общий ненулевой множитель, предварительно разложив их на множители.', example: 'Пример: (x² − 9)/(x + 3) = (x − 3)(x + 3)/(x + 3) = x − 3' },
+      { grade: 8, title: 'Арифметический квадратный корень', formula: '√(a·b) = √a · √b ;  √(a²) = |a|  (a, b ≥ 0)', desc: 'Неотрицательное число, квадрат которого равен подкоренному выражению. Важно не забывать модуль при извлечении корня из квадрата.', example: 'Пример: √((-5)²) = |-5| = 5' },
+      { grade: 8, title: 'Степень с целым отрицательным показателем', formula: 'a⁻ⁿ = 1 / aⁿ  (a ≠ 0)', desc: 'Отрицательный показатель переворачивает основание дроби и меняет знак показателя на положительный.', example: 'Пример: (2/3)⁻² = (3/2)² = 9/4 = 2,25' },
+      { grade: 9, title: 'Корень n-й степени и дробный показатель', formula: 'a^(m/n) = ⁿ√(aᵐ)  (a > 0, n ∈ ℕ, n ≥ 2)', desc: 'Обобщение понятия степени на рациональные числа, позволяющее заменять радикалы степенями для удобного упрощения.', example: 'Пример: 27^(2/3) = (³√27)² = 3² = 9' },
+      { grade: 10, title: 'Определение и основное свойство логарифма', formula: 'logₐ b = c ⇔ aᶜ = b ;  a^(logₐ b) = b  (a > 0, a ≠ 1, b > 0)', desc: 'Логарифм — это показатель степени, в которую нужно возвести основание a, чтобы получить число b.', example: 'Пример: log₂ 32 = 5, так как 2⁵ = 32' },
+      { grade: 11, title: 'Свойства логарифмов и переход к новому основанию', formula: 'logₐ(xy) = logₐx + logₐy ;  logₐb = log_c b / log_c a', desc: 'Логарифм произведения равен сумме логарифмов, а формула перехода позволяет привести выражения к единому основанию.', example: 'Пример: log₆ 4 + log₆ 9 = log₆ 36 = 2' },
+      { grade: 11, title: 'Преобразование тригонометрических выражений', formula: 'sin²α + cos²α = 1 ;  tg α · ctg α = 1', desc: 'Основное тригонометрическое тождество и формулы приведения помогают упрощать выражения с синусами и косинусами.', example: 'Пример: 1 − sin²30° = cos²30° = (√3/2)² = 3/4' }
+    ]
+  },
+  {
+    id: 'equations',
+    name: 'Уравнения и системы',
+    desc: 'От линейных и квадратных уравнений до тригонометрических, показательных и логарифмических',
+    topics: [
+      { grade: 7, title: 'Линейное уравнение с одной переменной', formula: 'ax + b = 0  ⇒  x = −b / a  (при a ≠ 0)', desc: 'Уравнение первой степени. При a = 0 и b = 0 имеет бесконечно много корней; при a = 0 и b ≠ 0 корней нет.', example: 'Пример: 5x − 15 = 0 ⇒ x = 3' },
+      { grade: 7, title: 'Системы двух линейных уравнений', formula: '{ a₁x + b₁y = c₁ ;  a₂x + b₂y = c₂ }', desc: 'Решаются методом подстановки (выражаем одну переменную через другую) или методом алгебраического сложения.', example: 'Пример: { x + y = 5; x − y = 1 } ⇒ 2x = 6 ⇒ x = 3, y = 2' },
+      { grade: 8, title: 'Квадратное уравнение и дискриминант', formula: 'ax² + bx + c = 0 ;  D = b² − 4ac ;  x₁,₂ = (−b ± √D) / (2a)', desc: 'Если D > 0 — два различных корня; D = 0 — один корень; D < 0 — действительных корней нет.', example: 'Пример: x² − 5x + 6 = 0 ⇒ D = 25 − 24 = 1 ⇒ x₁ = 3, x₂ = 2' },
+      { grade: 8, title: 'Теорема Виета', formula: 'x₁ + x₂ = −b / a ;  x₁ · x₂ = c / a', desc: 'Для приведённого уравнения x² + px + q = 0 сумма корней равна −p, а произведение равно q. Удобно для устного подбора.', example: 'Пример: x² − 7x + 10 = 0 ⇒ x₁ + x₂ = 7, x₁·x₂ = 10 ⇒ корни 2 и 5' },
+      { grade: 8, title: 'Дробно-рациональные уравнения', formula: 'P(x) / Q(x) = 0  ⇔  { P(x) = 0,  Q(x) ≠ 0 }', desc: 'Дробь равна нулю тогда и только тогда, когда числитель равен нулю, а знаменатель не обращается в ноль (проверка ОДЗ).', example: 'Пример: (x² − 4)/(x − 2) = 0 ⇒ x = −2 (x = 2 исключается по ОДЗ)' },
+      { grade: 9, title: 'Биквадратные уравнения и замена переменной', formula: 'ax⁴ + bx² + c = 0  ⇒  замена t = x² (t ≥ 0)', desc: 'Сведение уравнений высших степеней к квадратным с помощью введения новой переменной t.', example: 'Пример: x⁴ − 5x² + 4 = 0 ⇒ t₁ = 4, t₂ = 1 ⇒ x = ±2, ±1' },
+      { grade: 10, title: 'Иррациональные уравнения', formula: '√f(x) = g(x)  ⇔  { f(x) = g²(x),  g(x) ≥ 0 }', desc: 'Возведение обеих частей в квадрат требует обязательного условия неотрицательности правой части, чтобы отсеять посторонние корни.', example: 'Пример: √(x + 2) = x ⇒ x + 2 = x² (x ≥ 0) ⇒ x = 2' },
+      { grade: 10, title: 'Простейшие тригонометрические уравнения', formula: 'sin x = a ⇒ x = (−1)ⁿ arcsin a + πn ;  cos x = a ⇒ x = ±arccos a + 2πn', desc: 'Решаются с помощью единичной окружности или общих формул корней при |a| ≤ 1.', example: 'Пример: cos x = 1/2 ⇒ x = ±π/3 + 2πn, n ∈ ℤ' },
+      { grade: 11, title: 'Показательные уравнения', formula: 'a^(f(x)) = a^(g(x))  ⇔  f(x) = g(x)  (a > 0, a ≠ 1)', desc: 'Приведение обеих частей к одинаковому основанию позволяет приравнять показатели степеней.', example: 'Пример: 3^(2x−1) = 27 ⇒ 3^(2x−1) = 3³ ⇒ 2x − 1 = 3 ⇒ x = 2' },
+      { grade: 11, title: 'Логарифмические уравнения', formula: 'logₐ f(x) = logₐ g(x)  ⇔  { f(x) = g(x),  f(x) > 0, g(x) > 0 }', desc: 'Потенцирование возможно только при одинаковом основании и строгом соблюдении ОДЗ (аргументы логарифма > 0).', example: 'Пример: log₂(x − 1) = 3 ⇒ x − 1 = 2³ ⇒ x = 9' }
+    ]
+  },
+  {
+    id: 'inequalities',
+    name: 'Неравенства',
+    desc: 'Линейные, квадратные, метод интервалов, показательные и логарифмические неравенства',
+    topics: [
+      { grade: 8, title: 'Линейные неравенства с одной переменной', formula: 'ax > b ⇒ x > b/a (a > 0) ;  x < b/a (a < 0)', desc: 'При делении или умножении обеих частей неравенства на отрицательное число знак неравенства меняется на противоположный.', example: 'Пример: −3x ≥ 12 ⇒ x ≤ −4' },
+      { grade: 8, title: 'Системы и совокупности неравенств', formula: 'Система { ... } → пересечение (∩) ;  Совокупность [ ... ] → объединение (∪)', desc: 'Система требует одновременного выполнения всех условий, совокупность — выполнения хотя бы одного из них.', example: 'Пример: { x > 1; x ≤ 5 } ⇒ x ∈ (1; 5]' },
+      { grade: 8, title: 'Неравенства с модулем', formula: '|x| < a ⇔ −a < x < a ;  |x| > a ⇔ [ x < −a ; x > a ]  (a > 0)', desc: 'Геометрический смысл модуля — расстояние от точки до нуля на числовой прямой.', example: 'Пример: |x − 2| ≤ 3 ⇒ −3 ≤ x − 2 ≤ 3 ⇒ x ∈ [−1; 5]' },
+      { grade: 9, title: 'Квадратные неравенства через параболу', formula: 'ax² + bx + c > 0 (< 0)', desc: 'Находим нули функции (корни), схематично строим параболу (ветви вверх при a > 0) и выбираем нужные промежутки.', example: 'Пример: x² − 9 < 0 ⇒ корни −3 и 3, ветви вверх ⇒ x ∈ (−3; 3)' },
+      { grade: 9, title: 'Метод интервалов для рациональных неравенств', formula: '(x − x₁)(x − x₂)... / (x − x₃)... ≥ 0', desc: 'Наносим нули числителя и знаменателя (выколотые) на ось, определяем знаки на интервалах; при чётной кратности корня знак не меняется.', example: 'Пример: (x − 1)/(x + 2) > 0 ⇒ x ∈ (−∞; −2) ∪ (1; +∞)' },
+      { grade: 10, title: 'Иррациональные неравенства', formula: '√f(x) < g(x) ⇔ { f(x) ≥ 0, g(x) > 0, f(x) < g²(x) }', desc: 'Помимо возведения в квадрат, необходимо учитывать область определения корня f(x) ≥ 0 и знак правой части.', example: 'Пример: √x < 3 ⇒ 0 ≤ x < 9' },
+      { grade: 10, title: 'Тригонометрические неравенства на окружности', formula: 'sin x > a ;  cos x ≤ a', desc: 'Отмечаем дугу на единичной окружности, соответствующую условию, и записываем углы в направлении против часовой стрелки + 2πn.', example: 'Пример: sin x > 1/2 ⇒ x ∈ (π/6 + 2πn; 5π/6 + 2πn)' },
+      { grade: 11, title: 'Показательные неравенства', formula: 'a^(f(x)) > a^(g(x)) ⇒ f(x) > g(x) (a > 1) ;  f(x) < g(x) (0 < a < 1)', desc: 'Если основание больше 1 — знак сохраняется; если основание между 0 и 1 — знак неравенства меняется на противоположный.', example: 'Пример: (0,5)^x > 0,25 ⇒ (0,5)^x > (0,5)² ⇒ x < 2' },
+      { grade: 11, title: 'Логарифмические неравенства', formula: 'logₐ f(x) > logₐ g(x)  (+ учёт ОДЗ и основания a)', desc: 'При a > 1 знак сохраняется, при 0 < a < 1 — меняется; всегда пересекаем ответ с условием f(x) > 0 и g(x) > 0.', example: 'Пример: log₃(x) < 2 ⇒ 0 < x < 9' },
+      { grade: 11, title: 'Метод рационализации (замены множителей)', formula: 'logₐ f − logₐ g  ⇔  (a − 1)(f − g)  на ОДЗ', desc: 'Мощный приём для ЕГЭ: позволяет заменить сложные логарифмические и показательные разности на обычные многочлены.', example: 'Пример: (log_x 5 − 1) на ОДЗ имеет тот же знак, что (x − 1)(5 − x)' }
+    ]
+  },
+  {
+    id: 'functions',
+    name: 'Функции и графики',
+    desc: 'Свойства функций, линейная, парабола, гипербола, тригонометрия, показательная и логарифмическая',
+    topics: [
+      { grade: 7, title: 'Линейная функция и её график', formula: 'y = kx + b  (график — прямая)', desc: 'Коэффициент k отвечает за угол наклона (k > 0 — возрастает, k < 0 — убывает), b — точка пересечения с осью Oy.', example: 'Пример: y = 2x − 4 пересекает Oy в (0; −4) и Ox в (2; 0)' },
+      { grade: 8, title: 'Обратная пропорциональность (гипербола)', formula: 'y = k / x  (k ≠ 0, x ≠ 0)', desc: 'График состоит из двух ветвей: при k > 0 в I и III четвертях, при k < 0 — во II и IV четвертях. Оси координат — асимптоты.', example: 'Пример: y = 6 / x проходит через точки (1; 6), (2; 3), (3; 2)' },
+      { grade: 8, title: 'Функция квадратного корня', formula: 'y = √x  (D(y) = [0; +∞), E(y) = [0; +∞))', desc: 'График — ветвь параболы, направленная вправо вдоль оси Ox. Функция монотонно возрастает на всей области определения.', example: 'Пример: проходит через (0; 0), (1; 1), (4; 2), (9; 3)' },
+      { grade: 9, title: 'Квадратичная функция (парабола)', formula: 'y = ax² + bx + c ;  x₀ = −b / (2a),  y₀ = y(x₀)', desc: 'Координаты вершины (x₀; y₀) задают ось симметрии параболы. При a > 0 ветви направлены вверх, при a < 0 — вниз.', example: 'Пример: y = x² − 4x + 3 имеет вершину (2; −1)' },
+      { grade: 9, title: 'Чётность, нечётность и монотонность', formula: 'Чётная: f(−x) = f(x) ;  Нечётная: f(−x) = −f(x)', desc: 'График чётной функции симметричен относительно оси Oy, нечётной — относительно начала координат (0; 0).', example: 'Пример: y = x² и y = cos x — чётные; y = x³ и y = sin x — нечётные' },
+      { grade: 9, title: 'Геометрические преобразования графиков', formula: 'y = f(x − a) + b  (сдвиг на a вправо и b вверх)', desc: 'Позволяет строить графики сложных функций путём параллельного переноса, растяжения и отражения базовых графиков.', example: 'Пример: y = (x − 3)² + 2 — парабола y = x², сдвинутая на 3 вправо и 2 вверх' },
+      { grade: 10, title: 'Тригонометрические функции y = sin x, y = cos x', formula: 'D(y) = ℝ ;  E(y) = [−1; 1] ;  период T = 2π', desc: 'Синусоида и косинусоида — периодические волны, ограниченные сверху единицей и снизу минус единицей.', example: 'Пример: sin(x + 2π) = sin x; max = 1, min = −1' },
+      { grade: 10, title: 'Функции y = tg x и y = ctg x', formula: 'tg x = sin x / cos x  (x ≠ π/2 + πn, T = π)', desc: 'Тангенсоида возрастает на каждом интервале между вертикальными асимптотами и имеет наименьший положительный период π.', example: 'Пример: tg 0 = 0, tg(π/4) = 1' },
+      { grade: 11, title: 'Показательная функция', formula: 'y = aˣ  (a > 0, a ≠ 1, D(y) = ℝ, E(y) = (0; +∞))', desc: 'Всегда проходит через точку (0; 1). При a > 1 неограниченно возрастает, при 0 < a < 1 — убывает, прижимаясь к оси Ox.', example: 'Пример: y = 2ˣ и y = (1/2)ˣ симметричны относительно оси Oy' },
+      { grade: 11, title: 'Логарифмическая функция', formula: 'y = logₐ x  (D(y) = (0; +∞), E(y) = ℝ)', desc: 'Обратна к показательной функции (симметрична ей относительно прямой y = x). Всегда проходит через точку (1; 0).', example: 'Пример: log₂ 1 = 0, log₂ 8 = 3' }
+    ]
+  },
+  {
+    id: 'progressions',
+    name: 'Прогрессии и комбинаторика',
+    desc: 'Арифметическая и геометрическая прогрессии, вероятности и элементы комбинаторики',
+    topics: [
+      { grade: 9, title: 'Числовые последовательности', formula: 'aₙ = f(n)  (n ∈ ℕ)', desc: 'Функция, заданная на множестве натуральных чисел. Может задаваться формулой n-го члена или рекуррентно.', example: 'Пример: aₙ = 2n + 1 ⇒ 3, 5, 7, 9, ...' },
+      { grade: 9, title: 'Арифметическая прогрессия: n-й член', formula: 'aₙ = a₁ + d(n − 1) ;  d = aₙ₊₁ − aₙ', desc: 'Последовательность, в которой каждый следующий член получается прибавлением постоянного числа d (разности прогрессии).', example: 'Пример: a₁ = 4, d = 3 ⇒ a₁₀ = 4 + 3·9 = 31' },
+      { grade: 9, title: 'Сумма n первых членов арифметической прогрессии', formula: 'Sₙ = ((a₁ + aₙ) / 2) · n = ((2a₁ + d(n − 1)) / 2) · n', desc: 'Классическая формула Гаусса для быстрого суммирования равноотстоящих чисел.', example: 'Пример: сумма чисел от 1 до 100 равна ((1 + 100)/2)·100 = 5050' },
+      { grade: 9, title: 'Геометрическая прогрессия: n-й член', formula: 'bₙ = b₁ · qⁿ⁻¹ ;  q = bₙ₊₁ / bₙ', desc: 'Последовательность, где каждый следующий член равен предыдущему, умноженному на постоянное число q (знаменатель).', example: 'Пример: b₁ = 2, q = 3 ⇒ b₄ = 2 · 3³ = 54' },
+      { grade: 9, title: 'Сумма n первых членов геометрической прогрессии', formula: 'Sₙ = b₁(qⁿ − 1) / (q − 1)  (q ≠ 1)', desc: 'Применяется в задачах на сложные проценты, вклады и экспоненциальный рост.', example: 'Пример: b₁ = 1, q = 2, n = 5 ⇒ S₅ = (32 − 1)/1 = 31' },
+      { grade: 9, title: 'Бесконечно убывающая геометрическая прогрессия', formula: 'S = b₁ / (1 − q)  (при |q| < 1)', desc: 'Позволяет найти точную сумму бесконечного ряда и переводить бесконечные периодические дроби в обыкновенные.', example: 'Пример: 1 + 1/2 + 1/4 + ... = 1 / (1 − 1/2) = 2' },
+      { grade: 9, title: 'Классическое определение вероятности', formula: 'P(A) = m / n  (0 ≤ P(A) ≤ 1)', desc: 'Отношение числа благоприятных равновозможных исходов m к общему числу всех возможных исходов n.', example: 'Пример: вероятность выпадения чётного числа на кубике = 3/6 = 0,5' },
+      { grade: 10, title: 'Перестановки и факториал', formula: 'Pₙ = n! = 1 · 2 · 3 · ... · n  (0! = 1)', desc: 'Число способов расставить n различных объектов в определённом порядке.', example: 'Пример: 4 книги на полке можно расставить P₄ = 4! = 24 способами' },
+      { grade: 10, title: 'Размещения и сочетания', formula: 'Aₙᵏ = n! / (n − k)! ;  Cₙᵏ = n! / (k!(n − k)!)', desc: 'Размещения учитывают порядок выбора k элементов из n, а сочетания — нет (важен только состав группы).', example: 'Пример: выбрать 2 дежурных из 5 учеников можно C₅² = 10 способами' },
+      { grade: 11, title: 'Теоремы сложения и умножения вероятностей', formula: 'P(A ∪ B) = P(A) + P(B) − P(A ∩ B) ;  P(A ∩ B) = P(A)·P(B) (независимые)', desc: 'Используются для расчёта вероятностей сложных событий в профильном ЕГЭ.', example: 'Пример: два независимых стрелка (0,8 и 0,7) оба попадут с вероятностью 0,56' }
+    ]
+  },
+  {
+    id: 'calculus',
+    name: 'Производная и интеграл',
+    desc: 'Начала математического анализа: производная, исследование функций, первообразная и интеграл',
+    topics: [
+      { grade: 10, title: 'Определение производной и её физический смысл', formula: 'f′(x₀) = lim(Δx→0) Δf / Δx ;  v(t) = s′(t)', desc: 'Производная показывает мгновенную скорость изменения функции; в физике производная пути по времени равна скорости.', example: 'Пример: если s(t) = t² + 3t, то скорость v(t) = 2t + 3' },
+      { grade: 10, title: 'Геометрический смысл производной и касательная', formula: 'k = tg α = f′(x₀) ;  y = f(x₀) + f′(x₀)(x − x₀)', desc: 'Значение производной в точке x₀ равно угловому коэффициенту касательной, проведённой к графику в этой точке.', example: 'Пример: к параболе y = x² в точке x₀ = 3 касательная имеет наклон k = 6' },
+      { grade: 10, title: 'Таблица производных элементарных функций', formula: '(xⁿ)′ = n·xⁿ⁻¹ ;  (sin x)′ = cos x ;  (cos x)′ = −sin x ;  (eˣ)′ = eˣ', desc: 'Базовый набор формул дифференцирования, с помощью которого вычисляются производные любых функций.', example: 'Пример: (x⁴)′ = 4x³ ;  (ln x)′ = 1/x' },
+      { grade: 10, title: 'Правила дифференцирования суммы, произведения и частного', formula: '(u + v)′ = u′ + v′ ;  (uv)′ = u′v + uv′ ;  (u/v)′ = (u′v − uv′) / v²', desc: 'Позволяют находить производные комбинаций нескольких функций.', example: 'Пример: (x · eˣ)′ = 1·eˣ + x·eˣ = eˣ(1 + x)' },
+      { grade: 10, title: 'Производная сложной функции', formula: '(f(g(x)))′ = f′(g(x)) · g′(x)', desc: 'Сначала берётся производная от внешней функции, затем умножается на производную внутренней функции.', example: 'Пример: (sin(3x))′ = cos(3x) · 3 = 3cos(3x)' },
+      { grade: 10, title: 'Признаки возрастания и убывания функции', formula: 'f′(x) > 0 ⇒ возрастает ;  f′(x) < 0 ⇒ убывает', desc: 'Знак производной на интервале однозначно определяет поведение исходной функции.', example: 'Пример: для y = x² производная 2x > 0 при x > 0 (функция растёт)' },
+      { grade: 10, title: 'Точки экстремума (максимума и минимума)', formula: 'f′(x₀) = 0 и смена знака f′(x):  (+ → −) max ;  (− → +) min', desc: 'В точках локального максимума и минимума касательная горизонтальна, а производная меняет знак.', example: 'Пример: y = x² − 4x ⇒ f′(x) = 2x − 4 = 0 ⇒ x = 2 — точка минимума' },
+      { grade: 11, title: 'Наибольшее и наименьшее значение функции на отрезке', formula: 'Сравнить f(a), f(b) и f(x_крит) на [a; b]', desc: 'Алгоритм для задачи №12 ЕГЭ: находим критические точки внутри отрезка и вычисляем значения функции в них и на концах отрезка.', example: 'Пример: на [0; 3] для y = x² − 2x сравниваем y(0)=0, y(1)=−1, y(3)=3 ⇒ min = −1, max = 3' },
+      { grade: 11, title: 'Первообразная и неопределённый интеграл', formula: 'F′(x) = f(x) ;  ∫ xⁿ dx = xⁿ⁺¹ / (n + 1) + C  (n ≠ −1)', desc: 'Операция, обратная дифференцированию: восстановление исходной функции по её известной производной.', example: 'Пример: ∫ 3x² dx = x³ + C' },
+      { grade: 11, title: 'Определённый интеграл и формула Ньютона — Лейбница', formula: 'S = ∫[a..b] f(x) dx = F(b) − F(a)', desc: 'Позволяет точно вычислять площадь криволинейной трапеции, ограниченной графиком функции f(x) ≥ 0 и осью Ox.', example: 'Пример: площадь под y = x² на [0; 3] равна 3³/3 − 0 = 9' }
+    ]
+  }
+];
+
+let currentSectionId = algebraData[0].id;
+let currentGrade = 'all';
+let searchQuery = '';
+
+const sectionsGrid = document.getElementById('sectionsGrid');
+const gradeFilters = document.getElementById('gradeFilters');
+const searchInput = document.getElementById('searchInput');
+const bannerTitle = document.getElementById('bannerTitle');
+const bannerDesc = document.getElementById('bannerDesc');
+const counterPill = document.getElementById('counterPill');
+const timeline = document.getElementById('timeline');
+
+function renderSections() {
+  sectionsGrid.innerHTML = algebraData.map(sec => `
+    <button class="sec-btn ${sec.id === currentSectionId ? 'active' : ''}" data-id="${sec.id}">
+      ${sec.name}
+    </button>
+  `).join('');
+
+  sectionsGrid.querySelectorAll('.sec-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentSectionId = btn.dataset.id;
+      renderSections();
+      renderTimeline();
+    });
+  });
+}
+
+function renderTimeline() {
+  const section = algebraData.find(s => s.id === currentSectionId);
+  bannerTitle.textContent = section.name;
+  bannerDesc.textContent = section.desc;
+
+  const filtered = section.topics.filter(t => {
+    const matchGrade = currentGrade === 'all' || String(t.grade) === currentGrade;
+    const q = searchQuery.toLowerCase();
+    const matchSearch = !q ||
+      t.title.toLowerCase().includes(q) ||
+      t.formula.toLowerCase().includes(q) ||
+      t.desc.toLowerCase().includes(q);
+    return matchGrade && matchSearch;
+  });
+
+  counterPill.textContent = `Тем: ${filtered.length}`;
+
+  if (filtered.length === 0) {
+    timeline.innerHTML = `<div class="empty-state">По выбранному фильтру или запросу тем не найдено. Попробуйте выбрать «Все классы».</div>`;
+    return;
+  }
+
+  timeline.innerHTML = filtered.map(t => `
+    <div class="card-row">
+      <div class="node-dot"></div>
+      <div class="topic-card" onclick="this.classList.toggle('open')">
+        <div class="card-top">
+          <span class="grade-badge">${t.grade} класс</span>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="topic-title">${t.title}</div>
+        <div class="formula-preview">${t.formula}</div>
+        <div class="topic-details">
+          <div>${t.desc}</div>
+          <div class="example-box">${t.example}</div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  attachTilt();
+}
+
+function attachTilt() {
+  document.querySelectorAll('.topic-card').forEach(card => {
+    card.addEventListener('mousemove', e => {
+      const rect = card.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      card.style.transform = `perspective(800px) rotateX(${(-y * 5).toFixed(2)}deg) rotateY(${(x * 5).toFixed(2)}deg)`;
+    });
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = '';
+    });
+  });
+}
+
+gradeFilters.querySelectorAll('.grade-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    gradeFilters.querySelectorAll('.grade-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentGrade = btn.dataset.grade;
+    renderTimeline();
+  });
+});
+
+searchInput.addEventListener('input', e => {
+  searchQuery = e.target.value.trim();
+  renderTimeline();
+});
+
+// Прожектор за курсором и прогресс прокрутки
+const spotlight = document.getElementById('spotlight');
+window.addEventListener('mousemove', e => {
+  spotlight.style.left = e.clientX + 'px';
+  spotlight.style.top = e.clientY + 'px';
+});
+
+const scrollProgress = document.getElementById('scrollProgress');
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100;
+  scrollProgress.style.width = pct + '%';
+});
+
+// Неоновые частицы на фоне
+const canvas = document.getElementById('bgCanvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+for (let i = 0; i < 42; i++) {
+  particles.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: Math.random() * 2 + 0.8,
+    dx: (Math.random() - 0.5) * 0.4,
+    dy: (Math.random() - 0.5) * 0.4
+  });
+}
+
+function animateParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => {
+    p.x += p.dx;
+    p.y += p.dy;
+    if (p.x < 0 || p.x > canvas.width) p.dx *= -1;
+    if (p.y < 0 || p.y > canvas.height) p.dy *= -1;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 125, 20, 0.35)';
+    ctx.fill();
+  });
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+renderSections();
+renderTimeline();
+</script>
+</body>
+</html>
